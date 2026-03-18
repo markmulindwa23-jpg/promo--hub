@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Promo Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+/* ===================== BODY ===================== */
+body{
+  font-family:Arial;
+  margin:0;
+  background:#f4f4f4;
+}
+
+/* ===================== HEADER ===================== */
+header{
+  background:#131921;
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+header h1{
+  color:#ff9900;
+}
+
+/* ===================== MENU ===================== */
+.menu{
+  background:#232f3e;
+  color:white;
+  padding:10px;
+  display:flex;
+  gap:20px;
+}
+
+.menu span{
+  cursor:pointer;
+}
+
+/* ===================== HERO ===================== */
+.hero{
+  background:#ff9900;
+  color:white;
+  text-align:center;
+  padding:50px;
+}
+
+.hero h1{
+  animation:welcome 3s infinite alternate;
+}
+
+@keyframes welcome{
+  0%{transform:scale(1);}
+  100%{transform:scale(1.1);}
+}
+
+/* ===================== FORM ===================== */
+.form{
+  background:white;
+  padding:20px;
+  margin:20px;
+  border-radius:8px;
+}
+
+input,textarea,select{
+  width:100%;
+  padding:8px;
+  margin:6px 0;
+}
+
+button{
+  padding:8px;
+  background:#ffd814;
+  border:none;
+  cursor:pointer;
+}
+
+/* ===================== ADS GRID ===================== */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.2);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:scale(1.03);
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+}
+
+.price{
+  color:#b12704;
+  font-weight:bold;
+}
+
+.section{
+  display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <h1>Promo Hub</h1>
+  <div>
+    <input id="searchBox" placeholder="Search ads">
+    <button onclick="searchAds()">Search</button>
+  </div>
+</header>
+
+<!-- ===================== MENU ===================== -->
+<div class="menu">
+  <span onclick="showSection('home')">Home</span>
+  <span onclick="showSection('login')">Place Your Ad</span>
+  <span onclick="showSection('about')">About</span>
+  <span onclick="logout()">Logout</span>
+</div>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div id="home" class="section" style="display:block">
+  <div class="hero">
+    <h1>Welcome to Promo Hub</h1>
+    <p>Advertise Cars • Food • Hostels • Businesses</p>
+  </div>
+  <div id="ads" class="grid"></div>
+</div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="login" class="section">
+  <div class="form">
+    <h2>Login</h2>
+    <input id="user" placeholder="Username" required>
+    <input id="pass" type="password" placeholder="Password" required>
+    <label><input type="checkbox" id="rememberMe"> Remember Me</label>
+    <button type="button" onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- ===================== PLACE YOUR ADS ===================== -->
+<div id="placeAd" class="section">
+  <div class="form">
+    <h2>Place Your Advertisement</h2>
+    <form onsubmit="postAd(event)">
+      <input id="title" placeholder="Ad Title" required>
+      <input id="price" placeholder="Price">
+      <select id="category">
+        <option value="cars">Car</option>
+        <option value="food">Food</option>
+        <option value="hostel">Hostel</option>
+        <option value="business">Business</option>
+      </select>
+      <textarea id="desc" placeholder="Description"></textarea>
+
+      <h3>Owner Details</h3>
+      <input id="ownerName" placeholder="Owner Name" required>
+      <input id="ownerPhone" placeholder="Phone Number">
+      <input id="ownerEmail" placeholder="Email">
+      <input id="location" placeholder="Location (City / Area)" required>
+
+      <label>Upload Image</label>
+      <input type="file" id="image">
+
+      <label>Expiry Date</label>
+      <input type="date" id="expiry" required>
+
+      <button type="submit">Publish Advertisement</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div id="about" class="section">
+  <h2 style="padding:20px">About Promo Hub</h2>
+
+  <!-- Makerere University Logo Upload -->
+  <div style="text-align:center; padding:10px;">
+    <input type="file" id="makerereLogoInput" accept="image/*">
+    <br><br>
+    <img id="makerereLogo" alt="Makerere University Logo" style="width:150px; height:auto;">
+  </div>
+
+  <p style="padding:20px">
+    Promo Hub is an online advertising platform where users can promote
+    cars, food businesses, hostels, and other services easily. The purpose of Promo Hub is 
+    to provide a platform where businesses can promote their products and services online, 
+    reach a wider audience, and increase brand visibility.
+  </p>
+
+  <p style="padding:20px; font-style:italic; text-align:center;">
+    This idea was started by students of Makerere University.
+  </p>
+</div>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+
+/* STORAGE */
+let ads = JSON.parse(localStorage.getItem("ads")) || [];
+let editIndex = -1;
+let loggedIn = false;  
+
+/* REMEMBER ME CHECK */
+if(localStorage.getItem("loggedIn") === "true"){
+    loggedIn = true;
+    showSection("placeAd");
+}
+
+/* LOGIN FUNCTION */
+function login(){
+  let username = document.getElementById("user").value;
+  let password = document.getElementById("pass").value;
+  let remember = document.getElementById("rememberMe").checked;
+
+  if(username === "admin" && password === "1234"){
+    loggedIn = true;
+    if(remember){
+        localStorage.setItem("loggedIn", "true");
+    } else {
+        localStorage.removeItem("loggedIn");
+    }
+    alert("Login successful!");
+    showSection("placeAd");
+  } else {
+    alert("Wrong username or password!");
+  }
+}
+
+/* LOGOUT */
+function logout(){
+    loggedIn = false;
+    localStorage.removeItem("loggedIn");
+    alert("Logged out!");
+    showSection("login");
+}
+
+/* POST OR UPDATE AD */
+function postAd(e){
+  e.preventDefault();
+
+  if(!loggedIn){
+    alert("Please login first to place an ad.");
+    return;
+  }
+
+  let title=document.getElementById("title").value;
+  let price=document.getElementById("price").value;
+  let category=document.getElementById("category").value;
+  let desc=document.getElementById("desc").value;
+
+  let ownerName=document.getElementById("ownerName").value;
+  let ownerPhone=document.getElementById("ownerPhone").value;
+  let ownerEmail=document.getElementById("ownerEmail").value;
+  let location=document.getElementById("location").value;
+
+  let expiry=document.getElementById("expiry").value;
+  let file=document.getElementById("image").files[0];
+
+  let reader=new FileReader();
+  reader.onload=function(event){
+    let img=event.target.result;
+    saveAd(img);
+  };
+
+  if(file){
+    reader.readAsDataURL(file);
+  } else {
+    saveAd("");
+  }
+
+  function saveAd(img){
+    let ad={title,price,category,desc,ownerName,ownerPhone,ownerEmail,location,expiry,img};
+    if(editIndex==-1){
+      ads.push(ad);
+    } else {
+      ads[editIndex]=ad;
+      editIndex=-1;
+    }
+    localStorage.setItem("ads",JSON.stringify(ads));
+    displayAds();
+    document.querySelector("form").reset();
+  }
+}
+
+/* DISPLAY ADS */
+function displayAds(){
+  ads = ads.filter(ad => new Date(ad.expiry) >= new Date());
+  localStorage.setItem("ads", JSON.stringify(ads));
+
+  let container=document.getElementById("ads");
+  container.innerHTML="";
+  let today=new Date();
+
+  ads.forEach((ad,i)=>{
+    let card=document.createElement("div");
+    card.className="card "+ad.category;
+    card.innerHTML=`
+      ${ad.img ? `<img src="${ad.img}">` : ""}
+      <h3>${ad.title}</h3>
+      <p class="price">${ad.price}</p>
+      <p>${ad.desc}</p>
+      <p><b>Location:</b> <a href="https://www.google.com/maps/search/${ad.location}" target="_blank">${ad.location}</a></p>
+      <p><b>Owner:</b> ${ad.ownerName}</p>
+      <p><b>Phone:</b> ${ad.ownerPhone}</p>
+      <button onclick="editAd(${i})">Edit</button>
+      <button onclick="deleteAd(${i})">Delete</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/* EDIT AD */
+function editAd(i){
+  let ad=ads[i];
+
+  document.getElementById("title").value = ad.title;
+  document.getElementById("price").value = ad.price;
+  document.getElementById("category").value = ad.category;
+  document.getElementById("desc").value = ad.desc;
+
+  document.getElementById("ownerName").value = ad.ownerName;
+  document.getElementById("ownerPhone").value = ad.ownerPhone;
+  document.getElementById("ownerEmail").value = ad.ownerEmail;
+  document.getElementById("location").value = ad.location;
+  document.getElementById("expiry").value = ad.expiry;
+
+  editIndex=i;
+  showSection("placeAd");
+  window.scrollTo(0,0);
+}
+
+/* DELETE AD */
+function deleteAd(i){
+  ads.splice(i,1);
+  localStorage.setItem("ads",JSON.stringify(ads));
+  displayAds();
+}
+
+/* SEARCH */
+function searchAds(){
+  let q=document.getElementById("searchBox").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card=>{
+    card.style.display = card.innerText.toLowerCase().includes(q) ? "block" : "none";
+  });
+}
+
+/* NAVIGATION */
+function showSection(id){
+  if(id === "placeAd" && !loggedIn){
+    alert("Please login first!");
+    showSection("login");
+    return;
+  }
+
+  document.querySelectorAll(".section").forEach(sec=>{
+    sec.style.display="none";
+  });
+
+  document.getElementById(id).style.display="block";
+}
+
+/* MAKERERE LOGO UPLOAD */
+document.getElementById('makerereLogoInput').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(event){
+            document.getElementById('makerereLogo').src = event.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+displayAds();
+
+</script>
+
+</body>
+</html>
